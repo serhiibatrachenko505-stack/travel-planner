@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Користувачі')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Користувачі</h1>
+    <p class="muted">Адміністратор може блокувати облікові записи та змінювати ролі. Заблокований користувач не може увійти,
+        але його публічні плани залишаються доступними.</p>
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Логін</th>
+            <th>Email</th>
+            <th>Роль</th>
+            <th>Планів</th>
+            <th>Зареєстрований</th>
+            <th>Статус</th>
+            <th>Дії</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}" th:classappend="${!u.enabled} ? 'disabled-row'">
+            <td><strong th:text="${u.username}">user</strong></td>
+            <td th:text="${u.email}">email</td>
+            <td><span class="badge" th:classappend="${u.role.name() == 'USER'} ? 'badge-user'" th:text="${u.role}">USER</span></td>
+            <td th:text="${u.planCount}">0</td>
+            <td th:text="${#temporals.format(u.createdAt, 'dd.MM.yyyy HH:mm')}">дата</td>
+            <td th:text="${u.enabled} ? 'Активний' : 'Заблокований'">Активний</td>
+            <td class="row-actions">
+                <th:block th:if="${u.id != currentUserId}">
+                    <form th:action="@{/admin/users/{id}/enabled(id=${u.id})}" method="post" class="inline">
+                        <input type="hidden" name="enabled" th:value="${!u.enabled}">
+                        <button class="btn btn-small" th:classappend="${u.enabled} ? 'btn-danger' : 'btn-ghost'" type="submit"
+                                th:text="${u.enabled} ? 'Заблокувати' : 'Розблокувати'">Заблокувати</button>
+                    </form>
+                    <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="inline">
+                        <select name="role">
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}">USER</option>
+                        </select>
+                        <button class="btn btn-small btn-ghost" type="submit">Змінити роль</button>
+                    </form>
+                </th:block>
+                <span class="muted small" th:if="${u.id == currentUserId}">це ви</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

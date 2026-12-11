@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Головна')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="alert alert-success" th:if="${param.logout}">Ви вийшли з системи</div>
+
+    <section class="hero">
+        <h1>Плануйте подорожі разом із маршрутом і бюджетом</h1>
+        <p>Створюйте плани подорожей, додавайте локації в потрібному порядку, стежте за бюджетом і відстанню
+            маршруту. Діліться публічними планами та копіюйте ідеї інших мандрівників.</p>
+        <form class="hero-search" th:action="@{/plans}" method="get">
+            <input type="text" name="q" placeholder="Куди їдемо? Наприклад: Карпати, Львів, море">
+            <button class="btn" type="submit">Знайти</button>
+        </form>
+        <div class="hero-actions" sec:authorize="!isAuthenticated()">
+            <a class="btn" th:href="@{/register}">Зареєструватися</a>
+            <a class="btn btn-ghost" th:href="@{/plans}">Переглянути публічні плани</a>
+        </div>
+        <div class="hero-actions" sec:authorize="isAuthenticated()">
+            <a class="btn" th:href="@{/plans/new}">Створити план</a>
+            <a class="btn btn-ghost" th:href="@{/plans(scope='MINE')}">Мої плани</a>
+        </div>
+    </section>
+
+    <h2>Нові публічні плани</h2>
+    <p class="muted" th:if="${#lists.isEmpty(latestPlans)}">Публічних планів поки немає.</p>
+    <div class="cards">
+        <a class="card plan-card" th:each="p : ${latestPlans}" th:href="@{/plans/{id}(id=${p.id})}">
+            <h3 th:text="${p.title}">Назва</h3>
+            <div class="muted" th:text="${#temporals.format(p.startDate, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(p.endDate, 'dd.MM.yyyy')}">дати</div>
+            <div class="plan-budget" th:text="${#numbers.formatDecimal(p.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${p.currency}">0</div>
+            <div class="muted small" th:text="'Автор: ' + ${p.owner.username}">автор</div>
+        </a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

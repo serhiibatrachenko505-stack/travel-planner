@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Стан системи')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <h1>Стан системи</h1>
+    <p class="muted">Дані отримано з ендпоінтів Spring Boot Actuator у момент відкриття сторінки.</p>
+
+    <section class="stats">
+        <div class="stat" th:classappend="${status.status == 'UP'} ? 'stat-ok' : 'stat-warning'">
+            <div class="stat-label">Загальний стан (health)</div>
+            <div class="stat-value" th:text="${status.status}">UP</div>
+        </div>
+    </section>
+
+    <h2>Основні метрики</h2>
+    <table class="table">
+        <thead>
+        <tr><th>Показник</th><th>Метрика</th><th>Значення</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="m : ${status.metrics}">
+            <td th:text="${m.title}">Назва</td>
+            <td><a th:href="@{/actuator/metrics/{name}(name=${m.name})}" target="_blank"><code th:text="${m.name}">metric</code></a></td>
+            <td><strong th:text="${m.value}">0</strong></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Ендпоінти Actuator</h2>
+    <ul class="endpoints">
+        <li><a th:href="@{/actuator}" target="_blank">/actuator</a> — перелік доступних ендпоінтів</li>
+        <li><a th:href="@{/actuator/health}" target="_blank">/actuator/health</a> — стан застосунку, БД, диска і даних (travelData)</li>
+        <li><a th:href="@{/actuator/info}" target="_blank">/actuator/info</a> — версія, Java, ОС і статистика предметної області</li>
+        <li><a th:href="@{/actuator/metrics}" target="_blank">/actuator/metrics</a> — перелік метрик (JVM, HTTP, пул з'єднань, власні travel.*)</li>
+        <li><a th:href="@{/actuator/flyway}" target="_blank">/actuator/flyway</a> — застосовані міграції бази даних</li>
+        <li><a th:href="@{/actuator/loggers}" target="_blank">/actuator/loggers</a> — рівні логування (можна змінювати під час роботи)</li>
+        <li><a th:href="@{/actuator/mappings}" target="_blank">/actuator/mappings</a> — усі HTTP-маршрути застосунку</li>
+        <li><a th:href="@{/actuator/beans}" target="_blank">/actuator/beans</a> — біни контексту Spring</li>
+        <li><a th:href="@{/actuator/env}" target="_blank">/actuator/env</a> — властивості середовища (секрети приховані)</li>
+    </ul>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

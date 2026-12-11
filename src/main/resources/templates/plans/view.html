@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${details.plan.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container" th:with="plan=${details.plan}, summary=${details.summary}">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <a th:href="@{/plans}">← До списку планів</a>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="${plan.title}">Назва</h1>
+            <div class="meta">
+                <span class="tag" th:classappend="${plan.publicPlan} ? 'tag-public' : 'tag-private'"
+                      th:text="${plan.publicPlan} ? 'Публічний' : 'Приватний'">Публічний</span>
+                <span th:text="${#temporals.format(plan.startDate, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(plan.endDate, 'dd.MM.yyyy')}">дати</span>
+                <span class="muted" th:text="'Автор: ' + ${plan.owner.username}">автор</span>
+                <span class="muted small" th:text="'Оновлено: ' + ${#temporals.format(plan.updatedAt, 'dd.MM.yyyy HH:mm')} + ' · версія ' + ${plan.version}">оновлено</span>
+            </div>
+        </div>
+        <div class="actions">
+            <th:block th:if="${details.canEdit}">
+                <a class="btn" th:href="@{/plans/{id}/locations/new(id=${plan.id})}">+ Локація</a>
+                <a class="btn btn-ghost" th:href="@{/plans/{id}/edit(id=${plan.id})}">Редагувати</a>
+                <form th:action="@{/plans/{id}/delete(id=${plan.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Видалити план разом з усіма локаціями?');">
+                    <button class="btn btn-danger" type="submit">Видалити</button>
+                </form>
+            </th:block>
+            <form sec:authorize="isAuthenticated()" th:if="${!details.owner}"
+                  th:action="@{/plans/{id}/copy(id=${plan.id})}" method="post" class="inline">
+                <button class="btn btn-ghost" type="submit">Копіювати до моїх планів</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="description" th:if="${plan.description}" th:text="${plan.description}">опис</p>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label">Тривалість</div>
+            <div class="stat-value" th:text="${summary.days} + ' дн.'">3 дн.</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Локацій</div>
+            <div class="stat-value" th:text="${summary.locationsCount}">0</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Довжина маршруту</div>
+            <div class="stat-value" th:text="${#numbers.formatDecimal(summary.distanceKm, 1, 'WHITESPACE', 1, 'COMMA')} + ' км'">0 км</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Час на локаціях</div>
+            <div class="stat-value" th:text="${summary.totalDurationH} + ' год'">0 год</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Бюджет плану</div>
+            <div class="stat-value" th:text="${#numbers.formatDecimal(plan.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${plan.currency}">0</div>
+        </div>
+        <div class="stat" th:classappend="${summary.overBudget} ? 'stat-warning' : 'stat-ok'">
+            <div class="stat-label" th:text="${summary.overBudget} ? 'Перевищення бюджету' : 'Залишок бюджету'">Залишок</div>
+            <div class="stat-value" th:text="${#numbers.formatDecimal(summary.remainingBudget.abs(), 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${plan.currency}">0</div>
+            <div class="stat-label" th:text="'Заплановано витрат: ' + ${#numbers.formatDecimal(summary.locationsBudget, 1, 'WHITESPACE', 2, 'COMMA')}">витрати</div>
+        </div>
+    </section>
+
+    <div class="alert alert-warning" th:if="${summary.overBudget}">
+        Сума запланованих витрат на локаціях перевищує бюджет подорожі. Збільште бюджет або перегляньте витрати.
+    </div>
+
+    <h2>Маршрут</h2>
+    <div class="empty" th:if="${#lists.isEmpty(details.locations)}">
+        У маршруті ще немає локацій.
+        <a th:if="${details.canEdit}" th:href="@{/plans/{id}/locations/new(id=${plan.id})}">Додати першу локацію</a>
+    </div>
+
+    <div id="map" class="map" th:if="${!#lists.isEmpty(mapPoints)}"></div>
+
+    <table class="table" th:if="${!#lists.isEmpty(details.locations)}">
+        <thead>
+        <tr>
+            <th>№</th>
+            <th>Локація</th>
+            <th>Відвідування</th>
+            <th>Тривалість</th>
+            <th>Витрати</th>
+            <th>Примітки</th>
+            <th th:if="${details.canEdit}">Дії</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="l, it : ${details.locations}">
+            <td><span class="order" th:text="${l.visitOrder}">1</span></td>
+            <td>
+                <strong th:text="${l.name}">Назва</strong>
+                <div class="muted small" th:if="${l.address}" th:text="${l.address}">адреса</div>
+                <a class="small" th:if="${l.hasCoordinates()}" target="_blank" rel="noopener"
+                   th:href="|https://www.openstreetmap.org/?mlat=${l.latitude}&mlon=${l.longitude}#map=14/${l.latitude}/${l.longitude}|"
+                   th:text="|${l.latitude}, ${l.longitude}|">координати</a>
+            </td>
+            <td th:text="${l.departureDate != null} ? ${#temporals.format(l.departureDate, 'dd.MM.yyyy HH:mm')} : '—'">дата</td>
+            <td th:text="${l.durationH != null} ? ${l.durationH} + ' год' : '—'">2 год</td>
+            <td class="nowrap" th:text="${#numbers.formatDecimal(l.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${plan.currency}">0</td>
+            <td class="small" th:text="${l.notes} ?: ''">примітки</td>
+            <td th:if="${details.canEdit}" class="row-actions">
+                <form th:action="@{/plans/{p}/locations/{l}/move(p=${plan.id},l=${l.id})}" method="post" class="inline">
+                    <input type="hidden" name="direction" value="UP">
+                    <button class="btn btn-icon" type="submit" title="Вище" th:disabled="${it.first}">↑</button>
+                </form>
+                <form th:action="@{/plans/{p}/locations/{l}/move(p=${plan.id},l=${l.id})}" method="post" class="inline">
+                    <input type="hidden" name="direction" value="DOWN">
+                    <button class="btn btn-icon" type="submit" title="Нижче" th:disabled="${it.last}">↓</button>
+                </form>
+                <a class="btn btn-icon" title="Редагувати"
+                   th:href="@{/plans/{p}/locations/{l}/edit(p=${plan.id},l=${l.id})}">✎</a>
+                <form th:action="@{/plans/{p}/locations/{l}/delete(p=${plan.id},l=${l.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Видалити локацію з маршруту?');">
+                    <button class="btn btn-icon btn-danger" type="submit" title="Видалити">✕</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <th:block th:if="${!#lists.isEmpty(summary.legs)}">
+        <h3>Відстані між локаціями (по прямій)</h3>
+        <ul class="legs">
+            <li th:each="leg : ${summary.legs}"
+                th:text="${leg.from} + ' → ' + ${leg.to} + ': ' + ${#numbers.formatDecimal(leg.distanceKm, 1, 'WHITESPACE', 1, 'COMMA')} + ' км'">A → B</li>
+        </ul>
+    </th:block>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<th:block th:if="${!#lists.isEmpty(mapPoints)}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:inline="javascript">
+        const points = /*[[${mapPoints}]]*/ [];
+        if (window.L && points.length > 0) {
+            const map = L.map('map');
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 18,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+            const latLngs = points.map(p => [p.lat, p.lon]);
+            points.forEach(p => L.marker([p.lat, p.lon]).addTo(map).bindPopup(p.order + '. ' + p.name));
+            if (latLngs.length > 1) {
+                L.polyline(latLngs, {color: '#2563eb', weight: 3}).addTo(map);
+                map.fitBounds(latLngs, {padding: [30, 30]});
+            } else {
+                map.setView(latLngs[0], 12);
+            }
+        }
+    </script>
+</th:block>
+</body>
+</html>

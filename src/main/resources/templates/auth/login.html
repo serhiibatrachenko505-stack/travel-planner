@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Вхід')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container auth">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Вхід</h1>
+    <div class="alert alert-error" th:if="${param.error}">Невірний логін або пароль, або обліковий запис заблоковано</div>
+    <form class="form" th:action="@{/login}" method="post">
+        <div class="field">
+            <label for="username">Логін</label>
+            <input id="username" type="text" name="username" autofocus required>
+        </div>
+        <div class="field">
+            <label for="password">Пароль</label>
+            <input id="password" type="password" name="password" required>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">Увійти</button>
+        </div>
+    </form>
+    <p>Немає облікового запису? <a th:href="@{/register}">Зареєструватися</a></p>
+    <div class="hint">
+        Демонстраційні облікові записи: <code>admin / admin123</code> (адміністратор),
+        <code>traveler / user123</code> та <code>olena / user123</code> (мандрівники).
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

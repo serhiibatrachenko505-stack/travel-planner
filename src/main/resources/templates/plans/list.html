@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Плани подорожей')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-head">
+        <h1 th:text="${filter.scope != null and filter.scope.name() == 'MINE'} ? 'Мої плани' : 'Плани подорожей'">Плани подорожей</h1>
+        <a sec:authorize="isAuthenticated()" class="btn" th:href="@{/plans/new}">+ Новий план</a>
+    </div>
+
+    <form class="filters" th:action="@{/plans}" th:object="${filter}" method="get">
+        <div class="field grow">
+            <label for="q">Пошук</label>
+            <input id="q" type="text" th:field="*{q}" placeholder="Назва або опис">
+        </div>
+        <div class="field">
+            <label for="scope">Показати</label>
+            <select id="scope" th:field="*{scope}">
+                <option value="VISIBLE">Усі доступні</option>
+                <option value="PUBLIC">Лише публічні</option>
+                <option sec:authorize="isAuthenticated()" value="MINE">Мої плани</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="currency">Валюта</label>
+            <select id="currency" th:field="*{currency}">
+                <option value="">Будь-яка</option>
+                <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}">UAH</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="from">Початок з</label>
+            <input id="from" type="date" th:field="*{from}">
+        </div>
+        <div class="field">
+            <label for="to">Завершення до</label>
+            <input id="to" type="date" th:field="*{to}">
+        </div>
+        <div class="field small-field">
+            <label for="minBudget">Бюджет від</label>
+            <input id="minBudget" type="number" min="0" step="0.01" th:field="*{minBudget}">
+        </div>
+        <div class="field small-field">
+            <label for="maxBudget">до</label>
+            <input id="maxBudget" type="number" min="0" step="0.01" th:field="*{maxBudget}">
+        </div>
+        <div class="field">
+            <label for="sort">Сортування</label>
+            <select id="sort" th:field="*{sort}">
+                <option value="start">Дата початку ↑</option>
+                <option value="startDesc">Дата початку ↓</option>
+                <option value="budget">Бюджет ↑</option>
+                <option value="budgetDesc">Бюджет ↓</option>
+                <option value="title">Назва А–Я</option>
+                <option value="newest">Спочатку нові</option>
+            </select>
+        </div>
+        <div class="field actions-field">
+            <button class="btn" type="submit">Застосувати</button>
+            <a class="btn btn-ghost" th:href="@{/plans}">Скинути</a>
+        </div>
+    </form>
+
+    <p class="muted" th:text="'Знайдено планів: ' + ${page.totalElements}">Знайдено: 0</p>
+
+    <div class="empty" th:if="${page.empty}">
+        За вказаними умовами планів не знайдено.
+        <a sec:authorize="isAuthenticated()" th:href="@{/plans/new}">Створити новий план</a>
+    </div>
+
+    <div class="cards">
+        <a class="card plan-card" th:each="p : ${page.content}" th:href="@{/plans/{id}(id=${p.id})}">
+            <div class="card-badges">
+                <span class="tag" th:classappend="${p.publicPlan} ? 'tag-public' : 'tag-private'"
+                      th:text="${p.publicPlan} ? 'Публічний' : 'Приватний'">Публічний</span>
+            </div>
+            <h3 th:text="${p.title}">Назва</h3>
+            <div class="muted" th:text="${#temporals.format(p.startDate, 'dd.MM.yyyy')} + ' – ' + ${#temporals.format(p.endDate, 'dd.MM.yyyy')}">дати</div>
+            <p class="desc" th:if="${p.description}" th:text="${#strings.abbreviate(p.description, 110)}">опис</p>
+            <div class="plan-budget" th:text="${#numbers.formatDecimal(p.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${p.currency}">0</div>
+            <div class="muted small" th:text="'Автор: ' + ${p.owner.username}">автор</div>
+        </a>
+    </div>
+
+    <nav class="pagination" th:if="${page.totalPages > 1}">
+        <a th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+           th:href="@{/plans(q=${filter.q},currency=${filter.currency},from=${filter.from},to=${filter.to},minBudget=${filter.minBudget},maxBudget=${filter.maxBudget},scope=${filter.scope},sort=${filter.sort},page=${i})}"
+           th:text="${i + 1}" th:classappend="${i == page.number} ? 'active'">1</a>
+    </nav>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

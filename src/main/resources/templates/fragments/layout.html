@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Travel Planner'">Travel Planner</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+<header th:fragment="header" class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" th:href="@{/}">✈ Travel Planner</a>
+        <nav class="nav">
+            <a th:href="@{/plans}">Плани</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/plans(scope='MINE')}">Мої плани</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/plans/new}">+ Новий план</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">Користувачі</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/system}">Стан системи</a>
+        </nav>
+        <div class="user">
+            <th:block sec:authorize="isAuthenticated()">
+                <span class="muted">Ви увійшли як</span>
+                <strong sec:authentication="name">user</strong>
+                <span class="badge" sec:authorize="hasRole('ADMIN')">ADMIN</span>
+                <span class="badge badge-user" sec:authorize="hasRole('USER')">USER</span>
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <button type="submit" class="btn btn-small btn-ghost">Вийти</button>
+                </form>
+            </th:block>
+            <th:block sec:authorize="!isAuthenticated()">
+                <a class="btn btn-small btn-ghost" th:href="@{/login}">Увійти</a>
+                <a class="btn btn-small" th:href="@{/register}">Реєстрація</a>
+            </th:block>
+        </div>
+    </div>
+</header>
+
+<div th:fragment="flash" class="flash-area">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container">
+        Travel Planner · курсова робота · Spring Boot, Spring MVC, Thymeleaf, Spring Security, PostgreSQL
+    </div>
+</footer>
+</body>
+</html>

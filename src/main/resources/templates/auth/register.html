@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Реєстрація')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container auth">
+    <h1>Реєстрація</h1>
+    <form class="form" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">помилка</p>
+        </div>
+        <div class="field">
+            <label for="username">Логін *</label>
+            <input id="username" type="text" th:field="*{username}" th:errorclass="invalid">
+            <div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+        </div>
+        <div class="field">
+            <label for="email">Електронна пошта *</label>
+            <input id="email" type="email" th:field="*{email}" th:errorclass="invalid">
+            <div class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        </div>
+        <div class="field">
+            <label for="password">Пароль *</label>
+            <input id="password" type="password" th:field="*{password}" th:errorclass="invalid">
+            <div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
+        <div class="field">
+            <label for="confirmPassword">Повторіть пароль *</label>
+            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" th:errorclass="invalid">
+            <div class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">Зареєструватися</button>
+        </div>
+    </form>
+    <p>Уже маєте обліковий запис? <a th:href="@{/login}">Увійти</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

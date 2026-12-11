@@ -1,0 +1,13 @@
+# Тести виконуються на H2 у пам'яті в режимі сумісності з PostgreSQL,
+# схему й тестові дані створюють ті самі міграції Flyway.
+spring:
+  datasource:
+    url: jdbc:h2:mem:travel;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: none
+logging:
+  file:
+    name: target/test-logs/travel-planner.log

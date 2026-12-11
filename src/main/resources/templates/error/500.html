@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Помилка сервера')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container narrow error-page">
+    <div class="error-code">500</div>
+    <h1>Помилка сервера</h1>
+    <p th:text="${message != null and message != '' and message != 'No message available'} ? ${message} : 'Помилка сервера'">Помилка сервера</p>
+    <a class="btn" th:href="@{/plans}">До списку планів</a>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
